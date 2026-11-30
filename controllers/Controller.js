@@ -1,5 +1,4 @@
-// Solo HTTP: recibe casos de uso, extrae datos y devuelve respuestas.
-// Express 5 remite los errores async al errorHandler.
+// Gestiona solicitudes y respuestas HTTP.
 export default class Controller {
   #useCases;
 

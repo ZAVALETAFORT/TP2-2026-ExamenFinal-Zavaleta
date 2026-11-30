@@ -1,9 +1,8 @@
 import { Router } from "express";
 import validate, { validateParams, validateQuery } from "../middlewares/validate.js";
-import { idSchema, createSchema, updateSchema, querySchema } from "../schemas/itemSchema.js";
 
-// Cada ruta valida su entrada antes de invocar al controlador.
-export default function createRoutes(controller) {
+// Registra las rutas y sus validaciones.
+export default function createRoutes(controller, { idSchema, createSchema, updateSchema, querySchema }) {
   const router = Router();
   router.get("/", validateQuery(querySchema), controller.list);
   router.get("/:id", validateParams(idSchema), controller.get);

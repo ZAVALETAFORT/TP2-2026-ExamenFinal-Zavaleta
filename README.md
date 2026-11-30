@@ -80,9 +80,8 @@ El `container` instancia e inyecta las dependencias. Los casos de uso contienen 
 `MemoryDao.js` permite reutilizar el mismo DAO para distintas entidades.
 
 ```js
-const items = new MemoryDao();
-const productos = new MemoryDao("sku");
-const usuarios = new MemoryDao("dni", datosIniciales);
+const dao = new MemoryDao();
+const records = new MemoryDao("code", initialData);
 ```
 
 
@@ -125,6 +124,8 @@ router.get("/", validateQuery(querySchema), controller.list);
 
 ## Filtros y paginación
 
+Los filtros se validan en el schema. El container configura los campos de búsqueda parcial; los demás filtros se comparan por igualdad.
+
 ```http
 GET /items?name=ejemplo
 GET /items?value=10
@@ -135,7 +136,7 @@ GET /items?page=1&limit=5
 
 ## Alertas y notificaciones
 
-Cuando `value` supera `limit`, se genera una alerta activa y una notificación por consola. Si el valor se normaliza o el recurso se elimina, se retira la alerta.
+La evaluación y la notificación se reciben por inyección. El modelo actual genera una alerta cuando `value` supera `limit`. Al normalizar el valor o eliminar el recurso, se retira la alerta.
 
 ## Testing
 
@@ -150,12 +151,3 @@ npm test
 | `tests/alerts.test.js` | Alertas y notificaciones         |
 | `tests/api.test.js`    | Endpoints HTTP                   |
 | `tests/requests.http`  | Pruebas manuales con REST Client |
-
-## Adaptación a la consigna
-
-1. Modificar los modelos y schemas.
-2. Adaptar los casos de uso y las reglas de negocio.
-3. Configurar controladores y rutas.
-4. Ensamblar las dependencias en el container.
-5. Actualizar las pruebas.
-6. Eliminar los componentes que no requiera la consigna.

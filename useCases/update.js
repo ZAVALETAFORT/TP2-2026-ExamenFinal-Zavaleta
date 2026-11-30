@@ -1,9 +1,9 @@
 import AppError from "../errors/AppError.js";
 
-// Aquí se agregan las reglas de negocio antes de modificar el recurso.
+// Actualiza por clave.
 export default async function update(id, changes, dao, onChange) {
-  const item = await dao.update(id, changes);
-  if (!item) throw new AppError("Recurso inexistente", 404);
+  const record = await dao.update(id, changes);
+  if (!record) throw new AppError("Recurso inexistente", 404);
   await onChange?.(id);
-  return item;
+  return record;
 }

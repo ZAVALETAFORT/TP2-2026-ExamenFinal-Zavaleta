@@ -1,15 +1,20 @@
-// Modelo de alerta: representa una alerta generada cuando un valor supera un límite.
+// Representa una alerta activa.
 export default class Alert {
-  constructor(item) {
-    this.id = item.id;
-    this.name = item.name;
-    this.value = item.value;
-    this.limit = item.limit;
+  constructor(record) {
+    this.id = record.id;
+    this.name = record.name;
+    this.value = record.value;
+    this.limit = record.limit;
     this.alert = "Límite superado";
   }
 }
 
-export function evaluateAlert(item) {
-  return Number.isFinite(item.value) && Number.isFinite(item.limit) && item.value > item.limit
-    ? new Alert(item) : null;
+export function evaluateAlert(record) {
+  return Number.isFinite(record.value) && Number.isFinite(record.limit) && record.value > record.limit
+    ? new Alert(record) : null;
+}
+
+// Construye el contenido de la notificación.
+export function formatAlert(alert) {
+  return { subject: alert.alert, body: alert.name + ": " + alert.value };
 }

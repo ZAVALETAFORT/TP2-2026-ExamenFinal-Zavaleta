@@ -4,7 +4,7 @@ import express from "express";
 import buildContainer from "../container/container.js";
 import errorHandler from "../middlewares/errorHandler.js";
 
-// Datos y rutas de prueba: adaptar según el enunciado.
+// Datos de prueba.
 const resource = "/items";
 const data = { name: "Ejemplo", value: 10, limit: 35 };
 const changes = { value: 40 };
@@ -16,7 +16,7 @@ test("API REST: CRUD, validación, filtros y alertas", async (t) => {
   app.use((req, res) => res.status(404).json({ errorMsg: "Ruta inexistente" }));
   app.use(errorHandler);
 
-  // Puerto libre y servidor aislado para no interferir con npm start.
+  // Servidor aislado para las pruebas.
   const server = await new Promise((resolve, reject) => {
     const listener = app.listen(0, "127.0.0.1", () => resolve(listener));
     listener.once("error", reject);
@@ -40,6 +40,7 @@ test("API REST: CRUD, validación, filtros y alertas", async (t) => {
   const lista = await request("GET", resource + "?value=10&page=1&limit=1&sort=-value");
   assert.equal(lista.status, 200);
   assert.equal(lista.data.total, 1);
+  assert.deepEqual((await request("GET", resource + "?name=EJEM")).data, [alta.data]);
 
   const invalid = await request("POST", resource, { name: "" });
   assert.equal(invalid.status, 400);

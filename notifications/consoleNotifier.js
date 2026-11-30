@@ -1,4 +1,4 @@
-// Notificador de consola 
+// Notificador de consola.
 const consoleNotifier = {
   async notify({ subject, body }) {
     console.log(`[NOTIFICACIÓN] ${subject} — ${body}`);

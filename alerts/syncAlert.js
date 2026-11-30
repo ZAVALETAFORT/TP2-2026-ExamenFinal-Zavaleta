@@ -1,21 +1,18 @@
-import { evaluateAlert } from "../models/Alert.js";
+// Sincroniza la alerta mediante la regla de evaluación recibida.
+export default async function syncAlert(id, dao, alertsDao, evaluate, notify) {
+  const record = await dao.getById(id);
+  const alert = record && evaluate(record);
 
-// Mantiene las alertas activas sincronizadas con el recurso original.
-export default async function syncAlert(id, dao, alertsDao, notifier) {
-  const item = await dao.getById(id);
-  const alert = item && evaluateAlert(item);
-
-  // Si desaparece el recurso o se normaliza el valor, desaparece su alerta.
   if (!alert) {
     await alertsDao.delete(id);
     return;
   }
 
-  await alertsDao.save(alert);
+  const saved = await alertsDao.save({ ...alert, [alertsDao.key]: id });
 
-  // El aviso se realiza después de guardar. Su fallo no revierte la operación.
+  // El fallo de notificación no modifica el registro guardado.
   try {
-    await notifier?.notify({ subject: alert.alert, body: alert.name + ": " + alert.value });
+    await notify?.(saved);
   } catch (error) {
     console.error("[Alertas]", error.message);
   }

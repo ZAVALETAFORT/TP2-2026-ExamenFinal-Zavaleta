@@ -1,4 +1,4 @@
-// Entidad de ejemplo
+// Modelo de recurso.
 export default class Item {
   constructor({ id, name, value, limit }) {
     if (id !== undefined) this.id = id;
