@@ -8,6 +8,7 @@ Requisitos: Node.js 22.9 o superior.
 
 ```bash
 npm ci
+npm start
 npm run dev
 npm test
 ```
@@ -73,7 +74,12 @@ Flujo de una solicitud:
 Router -> Middleware -> Controller -> UseCase -> DAO
 ```
 
-El `container` instancia e inyecta las dependencias. Los casos de uso contienen las reglas de negocio y no dependen de Express.
+El `container` instancia e inyecta las dependencias. Los casos de uso contienen las reglas de negocio y no dependen de Express. El modelo y los schemas definen los campos del recurso. El DAO, el controlador y el router se reutilizan con una clave configurable.
+
+```js
+const controller = new Controller(useCases, dao.key);
+createRoutes(controller, schemas, { param: dao.key, updateMethod: "put" });
+```
 
 ## Persistencia
 
@@ -94,7 +100,7 @@ const records = new MemoryDao("code", initialData);
 | `delete(id)`           | Eliminar                           |
 | `replaceMany(records)` | Actualizar registros conjuntamente |
 
-Los datos se pierden al reiniciar el servidor.
+Cada instancia tiene sus propios registros y una clave configurable. Los datos se pierden al reiniciar el servidor. `replaceMany` valida todos los registros antes de reemplazarlos en el mismo DAO.
 
 ## Validaciones
 
@@ -124,7 +130,7 @@ router.get("/", validateQuery(querySchema), controller.list);
 
 ## Filtros y paginación
 
-Los filtros se validan en el schema. El container configura los campos de búsqueda parcial; los demás filtros se comparan por igualdad.
+Los filtros se validan en el schema. El container configura los campos de búsqueda parcial; los demás se comparan por igualdad. `getAll` admite el nombre de la colección paginada como cuarto argumento.
 
 ```http
 GET /items?name=ejemplo
@@ -133,6 +139,8 @@ GET /items?sort=name
 GET /items?sort=-value
 GET /items?page=1&limit=5
 ```
+
+Sin paginación se devuelve un array; con paginación se incluyen `page`, `limit`, `total` y la colección de registros.
 
 ## Alertas y notificaciones
 

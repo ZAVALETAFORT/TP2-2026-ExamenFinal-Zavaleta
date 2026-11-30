@@ -15,33 +15,38 @@ import consoleNotifier from "../notifications/consoleNotifier.js";
 import createAlertsController from "../controllers/alertsController.js";
 import createAlertsRoutes from "../routes/alertsRoutes.js";
 
-// Ensambla las dependencias.
+// Punto de ensamblado: crea las instancias y conecta las capas por inyección.
 export default function buildContainer() {
+  // Configuración del recurso: modelo, clave, schemas y filtros.
   const dao = new MemoryDao();
+  const param = dao.key;
+  const partialFields = ["name"];
 
-  // Configuración de alertas.
+  // Inyecta la evaluación y el envío de notificaciones.
   const alertsDao = new MemoryDao();
   const notify = (alert) => consoleNotifier.notify(formatAlert(alert));
   const onChange = (id) => syncAlert(id, dao, alertsDao, evaluateAlert, notify);
 
-  // Serializa las escrituras.
+  // Encadena las escrituras para que se ejecuten una por vez.
   let pending = Promise.resolve();
   const write = (action) => {
     const result = pending.then(action);
-    pending = result.catch(() => {});
+    pending = result.catch(() => {}); // Un error no bloquea la siguiente escritura.
     return result;
   };
 
+  // Vincula cada operación con sus dependencias.
   const controller = new Controller({
     create: (data) => write(() => create(data, dao, Item, onChange)),
-    getAll: (filters) => getAll(dao, filters, ["name"]),
+    getAll: (filters) => getAll(dao, filters, partialFields),
     getById: (id) => getById(id, dao),
     update: (id, changes) => write(() => update(id, changes, dao, onChange)),
     remove: (id) => write(() => remove(id, dao, onChange)),
-  });
+  }, param);
 
+  // Monta las rutas bajo sus prefijos.
   const router = Router();
-  router.use("/items", createRoutes(controller, itemSchemas));
+  router.use("/items", createRoutes(controller, itemSchemas, { param }));
   router.use("/alerts", createAlertsRoutes(createAlertsController(() => getAll(alertsDao))));
   return router;
 }

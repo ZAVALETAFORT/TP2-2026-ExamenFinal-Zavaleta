@@ -1,6 +1,15 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import express from "express";
+import { z } from "zod";
+import Controller from "../controllers/Controller.js";
+import createRoutes from "../routes/routes.js";
+import MemoryDao from "../dao/MemoryDao.js";
+import create from "../useCases/create.js";
+import getAll from "../useCases/getAll.js";
+import getById from "../useCases/getById.js";
+import update from "../useCases/update.js";
+import remove from "../useCases/remove.js";
 import buildContainer from "../container/container.js";
 import errorHandler from "../middlewares/errorHandler.js";
 
@@ -13,6 +22,28 @@ test("API REST: CRUD, validación, filtros y alertas", async (t) => {
   const app = express();
   app.use(express.json());
   app.use(buildContainer());
+
+  // Segundo recurso: mismos componentes, distinta clave y método HTTP.
+  class Record {
+    constructor(data) {
+      Object.assign(this, data);
+    }
+  }
+  const dao = new MemoryDao("code");
+  const controller = new Controller({
+    create: (data) => create(data, dao, Record),
+    getAll: (filters) => getAll(dao, filters),
+    getById: (id) => getById(id, dao),
+    update: (id, changes) => update(id, changes, dao),
+    remove: (id) => remove(id, dao),
+  }, dao.key);
+  const schemas = {
+    idSchema: z.object({ code: z.string().min(1) }),
+    createSchema: z.strictObject({ code: z.string().min(1), active: z.boolean() }),
+    updateSchema: z.strictObject({ active: z.boolean() }),
+    querySchema: z.object({}),
+  };
+  app.use("/records", createRoutes(controller, schemas, { param: dao.key, updateMethod: "patch" }));
   app.use((req, res) => res.status(404).json({ errorMsg: "Ruta inexistente" }));
   app.use(errorHandler);
 
@@ -54,4 +85,11 @@ test("API REST: CRUD, validación, filtros y alertas", async (t) => {
   assert.deepEqual((await request("GET", "/alerts")).data, []);
   assert.equal((await request("GET", path)).status, 404);
   assert.equal((await request("GET", "/no-existe")).status, 404);
+
+  assert.equal((await request("POST", "/records", { code: "A", active: true })).status, 201);
+  assert.equal((await request("POST", "/records", { code: "A", active: true })).status, 409);
+  assert.equal((await request("PATCH", "/records/A", { active: false })).data.active, false);
+  assert.deepEqual((await request("GET", "/records/A")).data, { code: "A", active: false });
+  assert.equal((await request("DELETE", "/records/A")).status, 204);
+  assert.equal((await request("GET", "/records/A")).status, 404);
 });

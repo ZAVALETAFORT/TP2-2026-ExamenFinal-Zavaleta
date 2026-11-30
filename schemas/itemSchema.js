@@ -1,6 +1,6 @@
 import { z } from "zod";
 
-// Los parámetros de URL son strings: convertir solo enteros positivos seguros.
+// Convierte un parámetro de texto en un entero positivo seguro.
 const positiveInt = z
   .string()
   .regex(/^[1-9]\d*$/)
@@ -9,21 +9,21 @@ const positiveInt = z
 
 export const idSchema = z.object({ id: positiveInt });
 
-// Definir los esquemas de validación para las operaciones CRUD.
+// Valida el body del alta y rechaza campos desconocidos.
 export const createSchema = z.strictObject({
   name: z.string().trim().min(1),
   value: z.number().optional(),
   limit: z.number().optional(),
 });
 
-// PUT parcial
+// Permite modificar campos individuales, pero no un body vacío.
 export const updateSchema = createSchema
   .partial()
   .refine((data) => Object.keys(data).length > 0, {
     message: "Debe enviar al menos un campo",
   });
 
-// GET con filtros, orden y paginación
+// Define los filtros y opciones de consulta permitidos.
 export const querySchema = z.strictObject({
   name: z.string().trim().min(1).optional(),
   value: z.string().trim().min(1).pipe(z.coerce.number()).optional(),

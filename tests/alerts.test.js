@@ -8,6 +8,7 @@ import create from "../useCases/create.js";
 import update from "../useCases/update.js";
 import remove from "../useCases/remove.js";
 
+// Datos de prueba de la regla de alerta.
 const data = { name: "A", value: 40, limit: 35 };
 
 test("Alertas activas y fallo de notificación", async () => {
@@ -39,7 +40,7 @@ test("Alertas con clave y regla configurables", async () => {
   const dao = new MemoryDao("code", [{ code: "A", active: true }]);
   const alerts = new MemoryDao("code");
   const messages = [];
-  const evaluate = (record) => record.active ? { message: "Activo" } : null;
+  const evaluate = async (record) => record.active ? { message: "Activo" } : null;
   const notify = (alert) => messages.push(alert);
 
   await syncAlert("A", dao, alerts, evaluate, notify);

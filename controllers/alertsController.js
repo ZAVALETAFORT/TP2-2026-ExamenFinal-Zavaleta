@@ -1,4 +1,4 @@
-// Consulta las alertas usando el caso de uso recibido por inyección.
-export default function createAlertsController(listAlerts) {
-  return async (req, res) => res.json(await listAlerts());
+// Ejecuta una consulta inyectada y devuelve su resultado en JSON.
+export default function createAlertsController(list) {
+  return async (req, res) => res.json(await list());
 }

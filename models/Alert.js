@@ -1,4 +1,4 @@
-// Representa una alerta activa.
+// Modelo que representa los datos de una alerta activa.
 export default class Alert {
   constructor(record) {
     this.id = record.id;
@@ -9,6 +9,7 @@ export default class Alert {
   }
 }
 
+// Evalúa la condición y devuelve una alerta o null.
 export function evaluateAlert(record) {
   return Number.isFinite(record.value) && Number.isFinite(record.limit) && record.value > record.limit
     ? new Alert(record) : null;

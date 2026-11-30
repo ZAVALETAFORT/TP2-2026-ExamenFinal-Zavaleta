@@ -8,6 +8,7 @@ import getById from "../useCases/getById.js";
 import update from "../useCases/update.js";
 import remove from "../useCases/remove.js";
 
+// Datos de prueba del recurso.
 const data = { name: "B", value: 10, limit: 50 };
 
 test("CRUD genérico y filtros", async () => {
@@ -57,10 +58,29 @@ test("DAO configurable y escritura conjunta", async () => {
   assert.equal((await getAll(other, { description: "ALP" }, ["description"])).length, 1);
   assert.deepEqual(await getAll(other, { description: "ALP" }), []);
   assert.equal((await getAll(other, { active: false, value: 0 })).length, 1);
+  assert.deepEqual(await getAll(other, { sort: "value", page: 1, limit: 1 }, [], "records"), {
+    page: 1, limit: 1, total: 2, records: [{ code: "A", description: "Alpha", active: false, value: 0 }],
+  });
   await assert.rejects(() => dao.replaceMany([{ code: "A", value: 3 }, { code: "A", value: 4 }]));
   assert.deepEqual((await dao.getAll()).map((i) => i.value), [1, 7]);
 
   const numeric = new MemoryDao("id", [{ id: 1 }, { id: 3 }]);
   assert.equal((await numeric.save({ name: "Nuevo" })).id, 2);
   assert.equal((await numeric.save({ name: "Otro" })).id, 4);
+});
+
+test("CRUD con modelo y clave externos", async () => {
+  class Record {
+    constructor(data) {
+      Object.assign(this, data);
+    }
+  }
+  const dao = new MemoryDao("code");
+  const data = { code: "A", description: "Registro", active: true };
+  assert.deepEqual(await create(data, dao, Record), data);
+  await assert.rejects(() => create(data, dao, Record), { statusCode: 409 });
+  assert.deepEqual(await getById("A", dao), data);
+  assert.equal((await update("A", { active: false }, dao)).active, false);
+  assert.equal(await remove("A", dao), true);
+  assert.deepEqual(await getAll(dao), []);
 });

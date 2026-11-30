@@ -1,10 +1,10 @@
-// Persistencia en memoria independiente por instancia.
+// DAO en RAM. Cada instancia administra sus propios registros y su clave.
 export default class MemoryDao {
   #records = [];
   #nextId = 1;
   #key;
 
-  // Inicializa la clave y los registros.
+  // Copia la precarga y comprueba que cada registro tenga una clave única.
   constructor(key = "id", initial = []) {
     this.#key = key;
     this.#records = structuredClone(initial);
@@ -14,24 +14,27 @@ export default class MemoryDao {
     }
   }
 
+  // Expone el nombre de la clave sin permitir modificarlo.
   get key() {
     return this.#key;
   }
 
+  // Devuelve copias para evitar modificaciones fuera del DAO.
   async getAll() {
     return structuredClone(this.#records);
   }
 
+  // Busca por la clave configurada; devuelve null si no existe.
   async getById(id) {
     return structuredClone(this.#records.find((record) => record[this.#key] === id) ?? null);
   }
 
-  // Guarda o reemplaza por clave.
+  // Inserta o reemplaza por clave. Genera un ID numérico si corresponde.
   async save(data) {
     let id = data[this.#key];
     if (id == null) {
       if (this.#key !== "id") throw new Error("Falta la clave del registro");
-      while (this.#records.some((record) => record.id === this.#nextId)) this.#nextId++;
+      while (this.#records.some((record) => record[this.#key] === this.#nextId)) this.#nextId++;
       id = this.#nextId++;
     }
 
@@ -42,13 +45,14 @@ export default class MemoryDao {
     return structuredClone(record);
   }
 
-  // Actualiza sin permitir cambiar la identidad del recurso.
+  // Combina los cambios con el registro existente y conserva su clave.
   async update(id, changes) {
     const record = this.#records.find((current) => current[this.#key] === id);
     if (!record) return null;
     return this.save({ ...record, ...changes, [this.#key]: id });
   }
 
+  // Elimina por clave e indica si existía el registro.
   async delete(id) {
     const index = this.#records.findIndex((record) => record[this.#key] === id);
     if (index === -1) return false;
@@ -56,7 +60,7 @@ export default class MemoryDao {
     return true;
   }
 
-  // Reemplaza todos los registros en una única escritura.
+  // Reemplaza varios registros existentes. Publica la copia solo si todos son válidos.
   async replaceMany(records) {
     const next = structuredClone(this.#records);
     const keys = new Set();

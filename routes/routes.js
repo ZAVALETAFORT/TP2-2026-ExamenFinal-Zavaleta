@@ -1,13 +1,21 @@
 import { Router } from "express";
 import validate, { validateParams, validateQuery } from "../middlewares/validate.js";
 
-// Registra las rutas y sus validaciones.
-export default function createRoutes(controller, { idSchema, createSchema, updateSchema, querySchema }) {
+// Define las rutas CRUD. Recibe el controlador, los schemas y la configuración HTTP.
+export default function createRoutes(
+  controller,
+  { idSchema, createSchema, updateSchema, querySchema },
+  { param = "id", updateMethod = "put" } = {},
+) {
   const router = Router();
+  const path = "/:" + param;
+
+  // Cada middleware valida la entrada antes de ejecutar el controlador.
   router.get("/", validateQuery(querySchema), controller.list);
-  router.get("/:id", validateParams(idSchema), controller.get);
+  router.get(path, validateParams(idSchema), controller.get);
   router.post("/", validate(createSchema), controller.create);
-  router.put("/:id", validateParams(idSchema), validate(updateSchema), controller.update);
-  router.delete("/:id", validateParams(idSchema), controller.remove);
+  router[updateMethod](path, validateParams(idSchema), validate(updateSchema), controller.update);
+  router.delete(path, validateParams(idSchema), controller.remove);
+
   return router;
 }

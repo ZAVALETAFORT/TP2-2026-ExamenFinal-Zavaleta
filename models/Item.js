@@ -1,4 +1,4 @@
-// Modelo de recurso.
+// Modelo que define los atributos del recurso.
 export default class Item {
   constructor({ id, name, value, limit }) {
     if (id !== undefined) this.id = id;
