@@ -1,0 +1,63 @@
+@baseUrl = http://localhost:8080
+
+# Ejecutar en orden con REST Client. Reiniciar para limpiar la memoria.
+
+### Alta (201)
+# @name alta
+POST {{baseUrl}}/items
+Content-Type: application/json
+
+{
+  "name": "Ejemplo",
+  "value": 10,
+  "limit": 35
+}
+
+### Lista completa (200)
+GET {{baseUrl}}/items
+
+### Filtros, orden y paginación (200)
+GET {{baseUrl}}/items?name=ejemplo&value=10&sort=-value&page=1&limit=5
+
+### Consultar ID creado (200)
+GET {{baseUrl}}/items/{{alta.response.body.$.id}}
+
+### Actualizar y activar alerta (200)
+PUT {{baseUrl}}/items/{{alta.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "value": 40
+}
+
+### Alertas activas (200)
+GET {{baseUrl}}/alerts
+
+### Normalizar valor (200)
+PUT {{baseUrl}}/items/{{alta.response.body.$.id}}
+Content-Type: application/json
+
+{
+  "value": 35
+}
+
+### Sin alertas (200)
+GET {{baseUrl}}/alerts
+
+### Eliminar (204)
+DELETE {{baseUrl}}/items/{{alta.response.body.$.id}}
+
+### Recurso inexistente (404)
+GET {{baseUrl}}/items/{{alta.response.body.$.id}}
+
+### Body inválido (400)
+POST {{baseUrl}}/items
+Content-Type: application/json
+
+{
+  "name": "",
+  "value": "incorrecto"
+}
+
+### Query inválida (400)
+GET {{baseUrl}}/items?page=0
