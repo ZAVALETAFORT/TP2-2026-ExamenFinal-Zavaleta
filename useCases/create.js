@@ -1,6 +1,5 @@
 import AppError from "../errors/AppError.js";
 
-// El modelo y el DAO llegan inyectados. POST no sobrescribe por accidente.
 export default async function create(data, dao, Model, onChange) {
   const item = new Model(data);
   const id = item[dao.key];

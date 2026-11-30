@@ -1,4 +1,4 @@
-// Entidad de ejemplo. Cambiar los atributos según el enunciado.
+// Entidad de ejemplo
 export default class Item {
   constructor({ id, name, value, limit }) {
     if (id !== undefined) this.id = id;

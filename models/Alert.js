@@ -1,4 +1,4 @@
-// Regla de negocio de ejemplo; no depende de HTTP ni del DAO.
+// Modelo de alerta: representa una alerta generada cuando un valor supera un límite.
 export default class Alert {
   constructor(item) {
     this.id = item.id;

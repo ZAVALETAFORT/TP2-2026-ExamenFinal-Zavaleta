@@ -17,7 +17,6 @@ function validate(schema, target = "body") {
       Object.assign(req.params, result.data);
     }
 
-    // Express 5 expone query como getter: conserva la conversión de Zod.
     if (target === "query") {
       Object.defineProperty(req, "query", {
         value: result.data,
@@ -25,17 +24,12 @@ function validate(schema, target = "body") {
         configurable: true,
       });
     }
-
     next();
   };
 }
 
-// Valido los parámetros de la URL.
 const validateParams = (schema) => validate(schema, "params");
-
-// Valido los parámetros de consulta.
 const validateQuery = (schema) => validate(schema, "query");
 
 export { validateParams, validateQuery };
-
 export default validate;
